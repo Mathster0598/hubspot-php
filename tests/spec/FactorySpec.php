@@ -3,117 +3,101 @@
 namespace spec\SevenShores\Hubspot;
 
 use PhpSpec\ObjectBehavior;
-use Prophecy\Argument;
 
 class FactorySpec extends ObjectBehavior
 {
-    function let()
+    public function let()
     {
-        $this->beConstructedThrough('make', ['demo']);
+        $this->beConstructedThrough('create', ['demo']);
     }
 
-    function it_is_initializable()
+    public function it_is_initializable()
     {
-        $this->shouldHaveType('SevenShores\Hubspot\HubSpotService');
+        $this->shouldHaveType('SevenShores\Hubspot\Factory');
     }
 
-    function it_throws_a_hubspot_exception_from_uninstantiable_api_class()
+    public function it_creates_a_blogs_api_class()
     {
-        $this->shouldThrow('\SevenShores\Hubspot\Exceptions\HubSpotException')->during('api');
+        $this->blogs()->shouldHaveType('SevenShores\Hubspot\Endpoints\Blogs');
     }
 
-    function it_throws_a_reflection_exception_from_nonexistent_api_class()
+    public function it_creates_a_blogAuthors_api_class()
     {
-        $this->shouldThrow('\ReflectionException')->during('doesntExist');
+        $this->blogAuthors()->shouldHaveType('SevenShores\Hubspot\Endpoints\BlogAuthors');
     }
 
-    function it_creates_a_blogs_api_class()
+    public function it_creates_a_blogPosts_api_class()
     {
-        $this->blogs()->shouldHaveType('SevenShores\Hubspot\Api\Blogs');
+        $this->blogPosts()->shouldHaveType('SevenShores\Hubspot\Endpoints\BlogPosts');
     }
 
-    function it_creates_a_blogAuthors_api_class()
+    public function it_creates_a_blogTopics_api_class()
     {
-        $this->blogAuthors()->shouldHaveType('SevenShores\Hubspot\Api\BlogAuthors');
+        $this->blogTopics()->shouldHaveType('SevenShores\Hubspot\Endpoints\BlogTopics');
     }
 
-    function it_creates_a_blogPosts_api_class()
+    public function it_creates_a_contacts_api_class()
     {
-        $this->blogPosts()->shouldHaveType('SevenShores\Hubspot\Api\BlogPosts');
+        $this->contacts()->shouldHaveType('SevenShores\Hubspot\Endpoints\Contacts');
     }
 
-    function it_creates_a_blogTopics_api_class()
+    public function it_creates_a_contactLists_api_class()
     {
-        $this->blogTopics()->shouldHaveType('SevenShores\Hubspot\Api\BlogTopics');
+        $this->contactLists()->shouldHaveType('SevenShores\Hubspot\Endpoints\ContactLists');
     }
 
-    function it_creates_a_contacts_api_class()
+    public function it_creates_a_contactProperties_api_class()
     {
-        $this->contacts()->shouldHaveType('SevenShores\Hubspot\Api\Contacts');
+        $this->contactProperties()->shouldHaveType('SevenShores\Hubspot\Endpoints\ContactProperties');
     }
 
-    function it_creates_a_contactLists_api_class()
+    public function it_creates_a_email_api_class()
     {
-        $this->contactLists()->shouldHaveType('SevenShores\Hubspot\Api\ContactLists');
+        $this->emailSubscription()->shouldHaveType('SevenShores\Hubspot\Endpoints\EmailSubscription');
     }
 
-    function it_creates_a_contactProperties_api_class()
+    public function it_creates_a_emailEvents_api_class()
     {
-        $this->contactProperties()->shouldHaveType('SevenShores\Hubspot\Api\ContactProperties');
+        $this->emailEvents()->shouldHaveType('SevenShores\Hubspot\Endpoints\EmailEvents');
     }
 
-    function it_creates_a_email_api_class()
+    public function it_creates_a_files_api_class()
     {
-        $this->email()->shouldHaveType('SevenShores\Hubspot\Api\Email');
+        $this->files()->shouldHaveType('SevenShores\Hubspot\Endpoints\Files');
     }
 
-    function it_creates_a_emailEvents_api_class()
+    public function it_creates_a_forms_api_class()
     {
-        $this->emailEvents()->shouldHaveType('SevenShores\Hubspot\Api\EmailEvents');
+        $this->forms()->shouldHaveType('SevenShores\Hubspot\Endpoints\Forms');
     }
 
-    function it_creates_a_files_api_class()
+    public function it_creates_a_keywords_api_class()
     {
-        $this->files()->shouldHaveType('SevenShores\Hubspot\Api\Files');
+        $this->keywords()->shouldHaveType('SevenShores\Hubspot\Endpoints\Keywords');
     }
 
-    function it_creates_a_forms_api_class()
+    public function it_creates_a_pages_api_class()
     {
-        $this->forms()->shouldHaveType('SevenShores\Hubspot\Api\Forms');
+        $this->pages()->shouldHaveType('SevenShores\Hubspot\Endpoints\Pages');
     }
 
-    function it_creates_a_keywords_api_class()
+    public function it_creates_a_socialMedia_api_class()
     {
-        $this->keywords()->shouldHaveType('SevenShores\Hubspot\Api\Keywords');
+        $this->socialMedia()->shouldHaveType('SevenShores\Hubspot\Endpoints\SocialMedia');
     }
 
-    function it_creates_a_marketPlace_api_class()
+    public function it_creates_a_workflows_api_class()
     {
-        $this->marketPlace()->shouldHaveType('SevenShores\Hubspot\Api\MarketPlace');
+        $this->workflows()->shouldHaveType('SevenShores\Hubspot\Endpoints\Workflows');
     }
 
-    function it_creates_a_pages_api_class()
+    public function it_creates_an_events_api_class()
     {
-        $this->pages()->shouldHaveType('SevenShores\Hubspot\Api\Pages');
+        $this->events()->shouldHaveType('SevenShores\Hubspot\Endpoints\Events');
     }
 
-    function it_creates_a_socialMedia_api_class()
+    public function it_creates_a_company_properties_api_class()
     {
-        $this->socialMedia()->shouldHaveType('SevenShores\Hubspot\Api\SocialMedia');
-    }
-
-    function it_creates_a_workflows_api_class()
-    {
-        $this->workflows()->shouldHaveType('SevenShores\Hubspot\Api\Workflows');
-    }
-
-    function it_creates_an_events_api_class()
-    {
-        $this->events()->shouldHaveType('SevenShores\Hubspot\Api\Events');
-    }
-
-    function it_creates_a_company_properties_api_class()
-    {
-        $this->companyProperties()->shouldHaveType('SevenShores\Hubspot\Api\CompanyProperties');
+        $this->companyProperties()->shouldHaveType('SevenShores\Hubspot\Endpoints\CompanyProperties');
     }
 }

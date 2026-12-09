@@ -1,19 +1,27 @@
 # HubSpot PHP API client
 
-[![Version](https://img.shields.io/packagist/v/ryanwinchester/hubspot-php.svg?style=flat-square)](https://packagist.org/packages/ryanwinchester/hubspot-php)
- [![Total Downloads](https://img.shields.io/packagist/dt/ryanwinchester/hubspot-php.svg?style=flat-square)](https://packagist.org/packages/ryanwinchester/hubspot-php)
- [![License](https://img.shields.io/packagist/l/ryanwinchester/hubspot-php.svg?style=flat-square)](https://packagist.org/packages/ryanwinchester/hubspot-php)
+[![Version](https://img.shields.io/packagist/v/hubspot/hubspot-php.svg?style=flat-square)](https://packagist.org/packages/hubspot/hubspot-php)
+[![Total Downloads](https://img.shields.io/packagist/dt/hubspot/hubspot-php.svg?style=flat-square)](https://packagist.org/packages/hubspot/hubspot-php)
+[![Build Status](https://travis-ci.org/hubspot/hubspot-php.svg?branch=master)](https://travis-ci.org/hubspot/hubspot-php)
+[![License](https://img.shields.io/packagist/l/hubspot/hubspot-php.svg?style=flat-square)](https://packagist.org/packages/hubspot/hubspot-php)
 
-Hubspot API client. The sequel to my [perfectly functional wrapper](https://github.com/fungku/hubspot) of HubSpot/haPihP.
-client. However, this is a complete re-write and includes some of the new COS/v2 endpoints.
+[Hubspot](https://www.hubspot.com/) is a marketing, sales, and service software that helps your business grow without compromise. Because “good for the business” should also mean “good for the customer.”
+
+## This library supports only [legacy API](https://legacydocs.hubspot.com/docs/overview)
+
+Please consider switching to [the latest API](https://github.com/HubSpot/hubspot-api-php).
 
 ## Setup
 
 **Composer:**
 
 ```bash
-composer require "ryanwinchester/hubspot-php:~1.0"
+composer require "hubspot/hubspot-php"
 ```
+
+## Sample apps
+
+[Link](https://github.com/HubSpot/integration-examples-php)
 
 ## Quickstart
 
@@ -24,36 +32,75 @@ All following examples assume this step.
 ```php
 $hubspot = SevenShores\Hubspot\Factory::create('api-key');
 
+// OR create with access token (OAuth2 or Private App)
+
+$hubspot = SevenShores\Hubspot\Factory::createWithAccessToken('access-token');
+
 // OR instantiate by passing a configuration array.
 // The only required value is the 'key'
+// Please note: as of November 30, 2022, HubSpot API Keys are being deprecated and are no longer supported.
 
 $hubspot = new SevenShores\Hubspot\Factory([
-  'key'      => 'demo',
-  'oauth'    => false, // default
-  'base_url' => 'https://api.hubapi.com' // default
+    'key'      => 'demo',
+    'oauth2'   => false, // default
 ]);
+
+// Then you can call a resource
+// When referencing endpoints, use camelCase
+
+$hubspot->contactlists
 ```
+
+You can find more information about oauth2 access tokens [here](https://developers.hubspot.com/docs/api/oauth/tokens) and about private app access token [here](https://developers.hubspot.com/docs/api/private-apps).
+
 *Note:* You can prevent any error handling provided by this package by passing following options into client creation routine:
-(applies also to `Factory::create()` and `Factory::createWithToken()`)
+(applies also to `Factory::create()` and `Factory::createWithAccessToken()`)
 
 ```php
-$hubspot = new SevenShores\Hubspot\Factory([
-  'key'      => 'demo',
-  'oauth'    => false, // default
-  'base_url' => 'https://api.hubapi.com' // default
-],
-null,
-[
-  'http_errors' => false // pass any Guzzle related option to any request, e.g. throw no exceptions
-],
-false // return Guzzle Response object for any ->request(*) call
+$hubspot = new SevenShores\Hubspot\Factory(
+    [
+        'key' => 'demo',
+    ],
+    null,
+    [
+        'http_errors' => false // pass any Guzzle related option to any request, e.g. throw no exceptions
+    ],
+    false // return Guzzle Response object for any ->request(*) call
 );
 ```
 
 By setting `http_errors` to false, you will not receive any exceptions at all, but pure responses.
 For possible options, see http://docs.guzzlephp.org/en/latest/request-options.html.
 
-#### Get a single contact:
+#### API Client comes with Middleware for implementation of Rate and Concurrent Limiting
+
+It provides an ability to turn on retry for failed requests with statuses 429 or 500. You can read more about working within the HubSpot API rate limits [here](https://developers.hubspot.com/docs/faq/working-within-the-hubspot-api-rate-limits).
+
+```php
+$handlerStack = \GuzzleHttp\HandlerStack::create();
+$handlerStack->push(
+    \SevenShores\Hubspot\RetryMiddlewareFactory::createRateLimitMiddleware(
+        \SevenShores\Hubspot\Delay::getConstantDelayFunction()
+    )
+);
+
+$handlerStack->push(
+    \SevenShores\Hubspot\RetryMiddlewareFactory::createInternalErrorsMiddleware(
+        \SevenShores\Hubspot\Delay::getExponentialDelayFunction(2)
+    )
+);
+
+$guzzleClient = new \GuzzleHttp\Client(['handler' => $handlerStack]);
+
+$config = [
+    'key' => 'access token',
+    'oauth2' => true,
+];
+
+$hubspot = new \SevenShores\Hubspot\Factory($config, new \SevenShores\Hubspot\Http\Client($config, $guzzleClient));
+```
+
+#### Get a single contact
 
 ```php
 $contact = $hubspot->contacts()->getByEmail("test@hubspot.com");
@@ -61,7 +108,7 @@ $contact = $hubspot->contacts()->getByEmail("test@hubspot.com");
 echo $contact->properties->email->value;
 ```
 
-#### Paginate through all contacts:
+#### Paginate through all contacts
 
 ```php
 // Get an array of 10 contacts
@@ -122,9 +169,9 @@ $response->getReasonPhrase() // 'OK';
 require 'vendor/autoload.php';
 
 use SevenShores\Hubspot\Http\Client;
-use SevenShores\Hubspot\Resources\Contacts;
+use SevenShores\Hubspot\Endpoints\Contacts;
 
-$client = new Client(['key' => 'demo']);
+$client = new Client(['key' => 'access token', 'oauth2' => true,]);
 
 $contacts = new Contacts($client);
 
@@ -135,30 +182,85 @@ foreach ($response->contacts as $contact) {
 }
 ```
 
+### Example of using built in utils
+
+```php
+<?php
+
+require 'vendor/autoload.php';
+
+use SevenShores\Hubspot\Utils\OAuth2;
+
+$authUrl = OAuth2::getAuthUrl(
+    'clientId',
+    'http://localhost/callaback.php',
+    'contacts'
+);
+
+```
+
+or using Factory:
+
+```php
+<?php
+
+require 'vendor/autoload.php';
+
+use SevenShores\Hubspot\Utils;
+
+$authUrl = Utils::getFactory()->oAuth2()->getAuthUrl(
+    'clientId',
+    'http://localhost/callaback.php',
+    'contacts'
+);
+
+```
+
 ## Status
 
-If you see something not planned, that you want, make an [issue](https://github.com/fungku/hubspot-php/issues) and there's a good chance I will add it.
+If you see something not planned, that you want, make an [issue](https://github.com/HubSpot/hubspot-php/issues) and there's a good chance I will add it.
 
-- [x] Blogs (COS) :new:
-- [x] Blog Authors (COS) :new:
-- [x] Blog Posts (COS) :new:
-- [x] Blog Topics (COS) :new:
-- [x] Companies :new:
-- [x] Company Properties :new:
-- [x] Contacts
-- [x] Contact Lists
-- [x] Contact Properties
-- [x] Deals :new:
-- [x] Email :new:
-- [x] Email Events :new:
-- [x] Engagements
-- [x] Events (Enterprise) :new:
-- [x] Files (COS) :new:
-- [x] Forms
-- [x] Keywords
-- [x] Owners
-- [x] Page Publishing (COS) :new:
-- [x] Social Media
-- [ ] Templates (COS) :new:
-- [x] Timeline :new:
-- [x] Workflows
+- [x] Analytics API
+- [x] Companies API :updated:
+- [x] Company Properties API :updated:
+- [x] Contacts API :updated:
+- [x] Contact Lists API :updated:
+- [x] Contact Properties API :updated:
+- [ ] Conversations Live Chat Widget API (Front End)
+- [x] CMS Blog API (Blogs) :updated:
+- [x] CMS Blog Authors API (BlogAuthors) :updated:
+- [x] CMS Blog Comments API (BlogComments)
+- [x] CMS Blog Post API (BlogPosts)
+- [x] CMS Blog Topics API (BlogTopics)
+- [ ] CMS Domains API
+- [x] CMS Files API (Files)
+- [x] CMS HubDB API (HubDB) :updated:
+- [ ] CMS Layouts API
+- [x] CMS Page Publishing API (Pages)
+- [ ] CMS Site Maps
+- [ ] CMS Site Search API
+- [ ] CMS Templates API
+- [ ] CMS URL Mappings API
+- [x] CRM Associations API
+- [ ] CRM Extensions API
+- [x] CRM Object Properties API (ObjectProperties) :new:
+- [x] CRM Pipelines API (CrmPipelines)
+- [x] Deals API
+- [x] Deal Properties API :updated:
+- [x] Ecommerce Bridge API :updated:
+- [x] Email Subscription API :updated:
+- [x] Email Events API :updated:
+- [x] Engagements API
+- [x] Events API
+- [x] Forms API :updated:
+- [x] Line Items API :new:
+- [ ] Marketing Email API
+- [x] Owners API :updated:
+- [x] Products API :new:
+- [x] Social Media API
+- [x] Tickets API
+- [x] Timeline API :updated:
+- [ ] Tracking Code API
+- [x] Transactional Email API
+- [x] Workflows API :updated:
+- [x] Webhooks API

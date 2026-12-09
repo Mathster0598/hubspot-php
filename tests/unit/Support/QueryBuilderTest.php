@@ -2,29 +2,29 @@
 
 namespace SevenShores\Hubspot\Tests\Unit\Support;
 
-class QueryBuilderTest extends \PHPUnit_Framework_TestCase
+/**
+ * @internal
+ * @coversNothing
+ */
+class QueryBuilderTest extends \PHPUnit\Framework\TestCase
 {
-    /** @test */
-    public function build()
+    /**
+     * @test
+     * @dataProvider buildDataProvider
+     */
+    public function build(array $params, string $result)
     {
-        $query = [
-            'firstname' => 'joe',
-            'lastname'  => 'blo'
-        ];
-
-        $queryString = build_query_string($query);
-
-        $this->assertEquals('&firstname=joe&lastname=blo', $queryString);
+        $this->assertEquals($result, build_query_string($params));
     }
 
     /** @test */
-    public function build_with_batch()
+    public function buildWithBatch()
     {
         $query = [
             'property' => [
                 'firstname',
-                'lastname'
-            ]
+                'lastname',
+            ],
         ];
 
         $queryString = build_query_string($query);
@@ -43,15 +43,15 @@ class QueryBuilderTest extends \PHPUnit_Framework_TestCase
     }
 
     /** @test */
-    public function build_nested_batch_with_encoding_RFC3986()
+    public function buildNestedBatchWithEncodingRFC3986()
     {
         $query = [
             'email' => 'test@test.com',
             'description' => 'two words',
             'property' => [
                 'firstname',
-                'lastname'
-            ]
+                'lastname',
+            ],
         ];
 
         $queryString = build_query_string($query);
@@ -63,15 +63,15 @@ class QueryBuilderTest extends \PHPUnit_Framework_TestCase
     }
 
     /** @test */
-    public function build_nested_batch_with_encoding_RFC1738()
+    public function buildNestedBatchWithEncodingRFC1738()
     {
         $query = [
             'email' => 'test@test.com',
             'description' => 'two words',
             'property' => [
                 'firstname',
-                'lastname'
-            ]
+                'lastname',
+            ],
         ];
 
         $queryString = build_query_string($query, PHP_QUERY_RFC1738);
@@ -96,12 +96,27 @@ class QueryBuilderTest extends \PHPUnit_Framework_TestCase
     }
 
     /** @test */
-    public function encode_false()
+    public function encodeFalse()
     {
         $string = "I wan't this encoded!";
 
         $queryString = url_encode($string, false);
 
         $this->assertEquals($string, $queryString);
+    }
+
+    public function buildDataProvider()
+    {
+        yield 'string' => [['firstname' => 'joe', 'lastname' => 'blo'], '&firstname=joe&lastname=blo'];
+
+        yield 'int' => [['firstname' => 'joe', 'active' => 1], '&firstname=joe&active=1'];
+
+        yield 'bool true' => [['firstname' => 'joe', 'active' => true], '&firstname=joe&active=true'];
+
+        yield 'bool false' => [['firstname' => 'joe', 'active' => false], '&firstname=joe'];
+
+        yield 'empty array' => [['firstname' => 'joe', 'property' => []], '&firstname=joe'];
+
+        yield 'array' => [['firstname' => 'joe', 'property' => ['foo']], '&firstname=joe&property=foo'];
     }
 }

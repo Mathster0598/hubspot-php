@@ -3,25 +3,23 @@
 namespace SevenShores\Hubspot\Http;
 
 use ArrayAccess;
+use Psr\Http\Message\MessageInterface;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\StreamInterface;
 
 class Response implements ResponseInterface, ArrayAccess
 {
     /**
-     * @var \Psr\Http\Message\ResponseInterface
-     */
-    protected $response;
-
-    /**
      * @var mixed
      */
     public $data;
 
     /**
-     * @param \Psr\Http\Message\ResponseInterface $response
+     * @var \Psr\Http\Message\ResponseInterface
      */
-    function __construct(ResponseInterface $response)
+    protected $response;
+
+    public function __construct(ResponseInterface $response)
     {
         $this->response = $response;
         $this->data = $this->getDataFromResponse($response);
@@ -30,23 +28,13 @@ class Response implements ResponseInterface, ArrayAccess
     /**
      * Get the api data from the response as usual.
      *
-     * @param  string  $name
+     * @param string $name
+     *
      * @return mixed
      */
-    function __get($name)
+    public function __get($name)
     {
-        return $this->data->$name;
-    }
-
-    /**
-     * @param  ResponseInterface $response
-     * @return mixed
-     */
-    private function getDataFromResponse(ResponseInterface $response)
-    {
-        $contents = $response->getBody()->getContents();
-
-        return $contents ? json_decode($contents) : null;
+        return $this->data->{$name};
     }
 
     /**
@@ -54,7 +42,7 @@ class Response implements ResponseInterface, ArrayAccess
      *
      * @return mixed
      */
-    function getData()
+    public function getData()
     {
         return $this->data;
     }
@@ -64,29 +52,27 @@ class Response implements ResponseInterface, ArrayAccess
      *
      * @return array
      */
-    function toArray()
+    public function toArray()
     {
         return json_decode(json_encode($this->data), true);
     }
 
     /**
-     * Whether a offset exists
+     * Whether a offset exists.
      *
-     * @param  mixed  $offset
-     * @return boolean
+     * @param mixed $offset
      */
-    function offsetExists($offset)
+    public function offsetExists($offset): bool
     {
-        return isset($this->data->$offset);
+        return isset($this->data->{$offset});
     }
 
     /**
-     * Offset to retrieve
+     * Offset to retrieve.
      *
-     * @param  mixed  $offset
-     * @return mixed
+     * @param mixed $offset
      */
-    function offsetGet($offset)
+    public function offsetGet($offset): mixed
     {
         $data = $this->toArray();
 
@@ -94,26 +80,24 @@ class Response implements ResponseInterface, ArrayAccess
     }
 
     /**
-     * Offset to set
+     * Offset to set.
      *
-     * @param  mixed  $offset
-     * @param  mixed  $value
-     * @return void
+     * @param mixed $offset
+     * @param mixed $value
      */
-    function offsetSet($offset, $value)
+    public function offsetSet($offset, $value): void
     {
-        $this->data->$offset = $value;
+        $this->data->{$offset} = $value;
     }
 
     /**
-     * Offset to unset
+     * Offset to unset.
      *
-     * @param  mixed  $offset
-     * @return void
+     * @param mixed $offset
      */
-    function offsetUnset($offset)
+    public function offsetUnset($offset): void
     {
-        unset($this->data->$offset);
+        unset($this->data->{$offset});
     }
 
     /**
@@ -121,9 +105,9 @@ class Response implements ResponseInterface, ArrayAccess
      *
      * The string MUST contain only the HTTP version number (e.g., "1.1", "1.0").
      *
-     * @return string HTTP protocol version.
+     * @return string HTTP protocol version
      */
-    function getProtocolVersion()
+    public function getProtocolVersion(): string
     {
         return $this->response->getProtocolVersion();
     }
@@ -139,9 +123,10 @@ class Response implements ResponseInterface, ArrayAccess
      * new protocol version.
      *
      * @param string $version HTTP protocol version
+     *
      * @return self
      */
-    function withProtocolVersion($version)
+    public function withProtocolVersion($version): MessageInterface
     {
         return $this->response->withProtocolVersion($version);
     }
@@ -168,10 +153,10 @@ class Response implements ResponseInterface, ArrayAccess
      * exact case in which headers were originally specified.
      *
      * @return array Returns an associative array of the message's headers. Each
-     *     key MUST be a header name, and each value MUST be an array of strings
-     *     for that header.
+     *               key MUST be a header name, and each value MUST be an array of strings
+     *               for that header.
      */
-    function getHeaders()
+    public function getHeaders(): array
     {
         return $this->response->getHeaders();
     }
@@ -179,12 +164,13 @@ class Response implements ResponseInterface, ArrayAccess
     /**
      * Checks if a header exists by the given case-insensitive name.
      *
-     * @param string $name Case-insensitive header field name.
+     * @param string $name case-insensitive header field name
+     *
      * @return bool Returns true if any header names match the given header
-     *     name using a case-insensitive string comparison. Returns false if
-     *     no matching header name is found in the message.
+     *              name using a case-insensitive string comparison. Returns false if
+     *              no matching header name is found in the message.
      */
-    function hasHeader($name)
+    public function hasHeader($name): bool
     {
         return $this->response->hasHeader($name);
     }
@@ -198,12 +184,13 @@ class Response implements ResponseInterface, ArrayAccess
      * If the header does not appear in the message, this method MUST return an
      * empty array.
      *
-     * @param string $name Case-insensitive header field name.
+     * @param string $name case-insensitive header field name
+     *
      * @return string[] An array of string values as provided for the given
-     *    header. If the header does not appear in the message, this method MUST
-     *    return an empty array.
+     *                  header. If the header does not appear in the message, this method MUST
+     *                  return an empty array.
      */
-    function getHeader($name)
+    public function getHeader($name): array
     {
         return $this->response->getHeader($name);
     }
@@ -222,12 +209,13 @@ class Response implements ResponseInterface, ArrayAccess
      * If the header does not appear in the message, this method MUST return
      * an empty string.
      *
-     * @param string $name Case-insensitive header field name.
+     * @param string $name case-insensitive header field name
+     *
      * @return string A string of values as provided for the given header
-     *    concatenated together using a comma. If the header does not appear in
-     *    the message, this method MUST return an empty string.
+     *                concatenated together using a comma. If the header does not appear in
+     *                the message, this method MUST return an empty string.
      */
-    function getHeaderLine($name)
+    public function getHeaderLine($name): string
     {
         return $this->response->getHeaderLine($name);
     }
@@ -242,12 +230,14 @@ class Response implements ResponseInterface, ArrayAccess
      * immutability of the message, and MUST return an instance that has the
      * new and/or updated header and value.
      *
-     * @param string $name Case-insensitive header field name.
-     * @param string|string[] $value Header value(s).
+     * @param string          $name  case-insensitive header field name
+     * @param string|string[] $value header value(s)
+     *
+     * @throws \InvalidArgumentException for invalid header names or values
+     *
      * @return self
-     * @throws \InvalidArgumentException for invalid header names or values.
      */
-    function withHeader($name, $value)
+    public function withHeader($name, $value): MessageInterface
     {
         return $this->response->withHeader($name, $value);
     }
@@ -263,12 +253,14 @@ class Response implements ResponseInterface, ArrayAccess
      * immutability of the message, and MUST return an instance that has the
      * new header and/or value.
      *
-     * @param string $name Case-insensitive header field name to add.
-     * @param string|string[] $value Header value(s).
+     * @param string          $name  case-insensitive header field name to add
+     * @param string|string[] $value header value(s)
+     *
+     * @throws \InvalidArgumentException for invalid header names or values
+     *
      * @return self
-     * @throws \InvalidArgumentException for invalid header names or values.
      */
-    function withAddedHeader($name, $value)
+    public function withAddedHeader($name, $value): MessageInterface
     {
         return $this->response->withAddedHeader($name, $value);
     }
@@ -282,10 +274,11 @@ class Response implements ResponseInterface, ArrayAccess
      * immutability of the message, and MUST return an instance that removes
      * the named header.
      *
-     * @param string $name Case-insensitive header field name to remove.
+     * @param string $name case-insensitive header field name to remove
+     *
      * @return self
      */
-    function withoutHeader($name)
+    public function withoutHeader($name): MessageInterface
     {
         return $this->response->withoutHeader($name);
     }
@@ -293,9 +286,9 @@ class Response implements ResponseInterface, ArrayAccess
     /**
      * Gets the body of the message.
      *
-     * @return StreamInterface Returns the body as a stream.
+     * @return StreamInterface returns the body as a stream
      */
-    function getBody()
+    public function getBody(): StreamInterface
     {
         return $this->response->getBody();
     }
@@ -309,11 +302,13 @@ class Response implements ResponseInterface, ArrayAccess
      * immutability of the message, and MUST return a new instance that has the
      * new body stream.
      *
-     * @param StreamInterface $body Body.
+     * @param StreamInterface $body body
+     *
+     * @throws \InvalidArgumentException when the body is not valid
+     *
      * @return self
-     * @throws \InvalidArgumentException When the body is not valid.
      */
-    function withBody(StreamInterface $body)
+    public function withBody(StreamInterface $body): MessageInterface
     {
         return $this->response->withBody($body);
     }
@@ -324,9 +319,9 @@ class Response implements ResponseInterface, ArrayAccess
      * The status code is a 3-digit integer result code of the server's attempt
      * to understand and satisfy the request.
      *
-     * @return int Status code.
+     * @return int status code
      */
-    function getStatusCode()
+    public function getStatusCode(): int
     {
         return $this->response->getStatusCode();
     }
@@ -342,16 +337,19 @@ class Response implements ResponseInterface, ArrayAccess
      * immutability of the message, and MUST return an instance that has the
      * updated status and reason phrase.
      *
-     * @link http://tools.ietf.org/html/rfc7231#section-6
-     * @link http://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
-     * @param int $code The 3-digit integer result code to set.
-     * @param string $reasonPhrase The reason phrase to use with the
-     *     provided status code; if none is provided, implementations MAY
-     *     use the defaults as suggested in the HTTP specification.
+     * @see https://tools.ietf.org/html/rfc7231#section-6
+     * @see https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
+     *
+     * @param int    $code         the 3-digit integer result code to set
+     * @param string $reasonPhrase the reason phrase to use with the
+     *                             provided status code; if none is provided, implementations MAY
+     *                             use the defaults as suggested in the HTTP specification
+     *
+     * @throws \InvalidArgumentException for invalid status code arguments
+     *
      * @return self
-     * @throws \InvalidArgumentException For invalid status code arguments.
      */
-    function withStatus($code, $reasonPhrase = '')
+    public function withStatus($code, $reasonPhrase = ''): ResponseInterface
     {
         return $this->response->withStatus($code, $reasonPhrase);
     }
@@ -365,12 +363,23 @@ class Response implements ResponseInterface, ArrayAccess
      * listed in the IANA HTTP Status Code Registry) for the response's
      * status code.
      *
-     * @link http://tools.ietf.org/html/rfc7231#section-6
-     * @link http://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
-     * @return string Reason phrase; must return an empty string if none present.
+     * @see https://tools.ietf.org/html/rfc7231#section-6
+     * @see https://www.iana.org/assignments/http-status-codes/http-status-codes.xhtml
+     *
+     * @return string reason phrase; must return an empty string if none present
      */
-    function getReasonPhrase()
+    public function getReasonPhrase(): string
     {
         return $this->response->getReasonPhrase();
+    }
+
+    /**
+     * @return mixed
+     */
+    private function getDataFromResponse(ResponseInterface $response)
+    {
+        $contents = $response->getBody()->getContents();
+
+        return $contents ? json_decode($contents) : null;
     }
 }

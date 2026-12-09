@@ -7,7 +7,14 @@
 /vendor
 
 # Files
+.env
 composer.phar
 composer.lock
 test.php
 .phpintel
+/nbproject
+
+.php_cs-fixer
+.php-cs-fixer.cache
+
+.phpunit.result.cache
